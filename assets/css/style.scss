@@ -1,0 +1,941 @@
+/* On importe les autres fichiers scss */
+@use 'parametres' as p;
+@use 'outils' as o;
+@use 'base';
+
+/* Variable locale pour la hauteur du menu */
+$hauteur-en-tete: 80px; 
+
+.en-tete {
+    background-color: p.$noir; /* Utilisation de la variable du fichier parametres */
+    color: p.$blanc;
+    height: $hauteur-en-tete;
+    padding: 0 40px;
+    display: flex; /* Flexbox pour aligner le logo et la navigation sur la même ligne */
+    align-items: center; /* Centre les éléments verticalement dans le header */
+    position: fixed; /* Fixe le menu en haut au scroll */
+    top: 0;
+    left: 0;
+    width: 100%; 
+    z-index: 1000; /* S'assure que le menu passe au-dessus du reste du site */
+    
+    /* Le & de SASS va créer la classe .en-tete__logo (Méthodologie BEM) */
+    &__logo {
+        flex: 1; /* Prend 1/3 de l'espace disponible */
+        img {
+            height: 45px; 
+            object-fit: contain; /* L'image s'adapte à sa boite sans être coupée */
+        }
+    }
+
+    &__navigation {
+        flex: 1; /* Prend le 2ème tiers de l'espace */
+        display: flex;
+        justify-content: center; /* Centre les liens horizontalement */
+        align-items: center;
+
+        /* Caché par défaut sur ordi, affiché sur mobile avec media queries */
+        .menu-burger,
+        .menu-mobile-plein-ecran {
+            display: none;
+        }
+
+        .liens-bureau {
+            display: flex;
+            gap: 40px; /* Ajoute un espace de 40px entre chaque lien */
+            list-style: none; /* Enlève les puces de la liste (les points noirs) */
+            margin: 0;
+            padding: 0;
+
+            a {
+                color: p.$blanc;
+                font-size: 0.75rem;
+                letter-spacing: 2px; /* Espace les lettres pour un effet plus design */
+                text-transform: uppercase; /* Force le texte en majuscules */
+                transition: color 0.3s ease; /* Fait une animation douce au survol */
+                white-space: nowrap; /* Empêche les mots de passer à la ligne */
+                text-decoration: none; /* Enlève le soulignement classique des liens */
+                
+                /* &:hover cible le survol de la souris */
+                &:hover {
+                    color: p.$gris-texte;
+                }
+            }
+        }
+    }
+    
+    /* Bloc fantôme pour équilibrer le logo avec flexbox et garder le menu au centre */
+    &::after {
+        content: '';
+        flex: 1; 
+    }
+}
+
+.banniere {
+    margin-top: $hauteur-en-tete; /* Décale la bannière sous le menu fixe */
+    display: grid; /* Grid pour créer deux colonnes faciles */
+    grid-template-columns: 1fr 1fr; /* 2 colonnes qui prennent chacune une fraction (1fr) égale */
+    min-height: calc(100vh - #{$hauteur-en-tete}); /* Calcul : 100% hauteur écran moins les 80px du menu */
+    border-bottom: 1px solid p.$gris-moyen;
+
+    &__gauche {
+        background-color: p.$gris-clair;
+        padding: 60px 80px;
+        display: flex;
+        flex-direction: column; /* Place les éléments en colonne (de haut en bas) */
+        justify-content: center;
+        position: relative; /* Permet de positionner le texte en filigrane par rapport à cette boite */
+        overflow: hidden; /* Cache ce qui dépasse de la boite (le gros KRYO gris) */
+
+        h1 {
+            font-size: 5rem;
+            line-height: 1.1; /* Réduit l'espace entre les lignes du titre */
+            font-weight: 500;
+            position: relative;
+            z-index: 2; /* Passe au-dessus du texte en filigrane */
+            margin-bottom: 50px;
+        }
+
+        p {
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+    }
+
+    &__filigrane::before {
+        content: attr(data-text); /* Récupère le texte dans le HTML */
+        position: absolute; /* Sort le texte du flux normal pour le placer n'importe où */
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%); /* Règle de base pour centrer parfaitement en position absolute */
+        font-size: 25vw; /* Taille responsive par rapport à la largeur de la fenêtre */
+        font-weight: bold;
+        color: p.$blanc; 
+        opacity: 0.6; /* Rend le texte semi-transparent */
+        z-index: 1; /* Reste sous le h1 */
+    }
+
+    &__droite {
+        background-color: p.$noir;
+        @include o.centrer-flex; /* Appel du mixin créé dans le fichier outils */
+        overflow: hidden; 
+    }
+
+    &__gif {
+        width: 100%;
+        max-width: 500px;
+        object-fit: contain;
+    }
+}
+
+.mission {
+    display: grid;
+    grid-template-columns: 100px 1fr 250px; /* 3 colonnes de tailles différentes (1fr = espace restant) */
+    border-bottom: 1px solid p.$gris-moyen; 
+
+    &__barre-laterale {
+        border-right: 1px solid p.$gris-moyen; 
+        @include o.centrer-flex;
+
+        .texte-vertical {
+            transform: rotate(-90deg); /* Tourne le texte sur le côté */
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+    }
+
+    &__texte {
+        padding: 60px 80px;
+        display: flex;
+        align-items: center;
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.8; 
+        }
+    }
+
+    &__statistiques {
+        border-left: 1px solid p.$gris-moyen; 
+        display: flex;
+        flex-direction: column; 
+
+        .boite-stat {
+            flex: 1; /* Demande aux deux boites de se partager la hauteur équitablement */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px;
+
+            /* &:first-child cible uniquement la première boite de stat */
+            &:first-child {
+                border-bottom: 1px solid p.$gris-moyen;
+            }
+
+            .stat-nombre {
+                font-size: 3rem;
+                margin-bottom: 5px;
+            }
+
+            .stat-libelle {
+                font-size: 0.6rem;
+                color: p.$gris-texte;
+                letter-spacing: 1.5px;
+            }
+        }
+    }
+}
+
+.ecosysteme {
+    padding: 60px 80px;
+
+    &__en-tete {
+        display: flex;
+        justify-content: space-between; /* Pousse les éléments aux extrémités gauche/droite */
+        align-items: flex-end; /* Aligne le texte sur le bas */
+        border-bottom: 1px solid p.$gris-moyen;
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+
+        h2 { font-size: 2rem; font-weight: normal; }
+        span { color: p.$gris-texte; font-size: 0.8rem; }
+    }
+
+    &__grille {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* Crée 3 colonnes parfaitement égales */
+        gap: 20px; 
+    }
+}
+
+.carte {
+    height: 250px;
+    background-color: p.$gris-clair;
+    border: 1px solid p.$gris-moyen;
+    position: relative; /* Référence pour pouvoir placer les enfants en position absolue */
+    padding: 20px;
+    transition: border-color 0.3s;
+    background-size: cover; /* L'image de fond couvre tout le carré */
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden; 
+
+    /* Voile noir semi-transparent pour lire le texte facilement */
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: p.$gris-clair; 
+        opacity: 0.7; /* 0 = transparent, 1 = opaque. 0.7 = 70% */
+        z-index: 0; /* Reste tout au fond */
+        transition: opacity 0.4s ease;
+    }
+
+    &__video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Recadre la vidéo sans l'écraser */
+        opacity: 0; /* Cachée par défaut */
+        transition: opacity 0.4s ease; 
+        z-index: 1; 
+    }
+
+    &__numero {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        border: 1px solid p.$noir;
+        padding: 2px 8px;
+        font-size: 0.8rem;
+        color: p.$noir; 
+        background-color: transparent; /* Fond transparent pour le cadre du numéro */
+        z-index: 2; /* Reste au-dessus du reste */
+        transition: all 0.4s ease;
+    }
+
+    &__titre {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: p.$noir; 
+        z-index: 2; 
+        transition: all 0.4s ease;
+    }
+
+    /* Changement d'état au passage de la souris (PC) OU au scroll (Mobile avec JS) */
+    &:hover,
+    &.carte--active {
+        border-color: p.$noir; 
+        
+        &::before {
+            opacity: 0; /* Fait disparaitre le voile */
+        }
+
+        .carte__video {
+            opacity: 1; /* Rend la vidéo visible */
+        }
+
+        /* Modifie la couleur des textes pour qu'ils soient lisibles sur la vidéo */
+        .carte__titre,
+        .carte__numero {
+            color: p.$blanc; 
+            text-shadow: 0px 2px 10px rgba(0, 0, 0, 0.9); /* Ombre portée pour détacher le texte de l'image */
+        }
+
+        .carte__numero {
+            border-color: p.$blanc; 
+            box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.5); 
+        }
+    }
+}
+
+.actualites {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    border-top: 1px solid p.$gris-moyen;
+
+    &__barre-laterale {
+        border-right: 1px solid p.$gris-moyen;
+        @include o.centrer-flex;
+
+        .texte-vertical {
+            transform: rotate(-90deg);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+    }
+
+    &__contenu {
+        padding: 60px 80px;
+    }
+
+    &__titre {
+        font-size: 2rem;
+        font-weight: normal;
+        border-bottom: 1px solid p.$gris-moyen;
+        padding-bottom: 10px;
+        margin-bottom: 40px;
+    }
+
+    &__grille {
+        display: grid;
+        grid-template-columns: 1fr 1fr; 
+        gap: 60px;
+    }
+}
+
+.article-principal {
+    background-color: p.$noir;
+    color: p.$blanc;
+    padding: 60px 40px;
+    margin-bottom: 20px;
+
+    h3 { font-size: 2.5rem; margin-bottom: 10px; font-weight: normal;}
+    p { font-size: 0.7rem; color: p.$gris-texte; letter-spacing: 1px; }
+}
+
+.article-secondaire {
+    border: 1px solid p.$gris-moyen;
+    display: flex; 
+    align-items: stretch; /* Oblige l'image et le texte à faire la même hauteur */
+    padding: 10px;
+    gap: 20px;
+
+    img { 
+        width: 150px; 
+        height: 100%; /* Prend toute la hauteur disponible dans la flexbox */
+        object-fit: cover; 
+    }
+    span { font-size: 0.6rem; color: p.$gris-texte; text-transform: uppercase; }
+    h4 { font-size: 1rem; margin-top: 5px; font-weight: normal; }
+}
+
+.evenement {
+    border-bottom: 1px solid p.$gris-moyen;
+    padding-bottom: 20px;
+    margin-bottom: 40px;
+
+    &__etiquette {
+        border: 1px solid p.$gris-moyen;
+        padding: 2px 8px;
+        font-size: 0.6rem;
+        font-weight: bold;
+    }
+
+    &__info {
+        display: flex;
+        justify-content: space-between; 
+        align-items: center;
+        margin-top: 15px;
+
+        /* max-width empêche le titre de venir taper dans l'heure affichée à droite */
+        h4 { font-size: 1.1rem; font-weight: normal; max-width: 80%; }
+    }
+
+    &__heure {
+        font-size: 3rem;
+        color: p.$gris-moyen;
+        font-weight: bold;
+    }
+}
+
+/* ==========================================================
+   6. PIED DE PAGE (Version Bureau)
+   ========================================================== */
+.pied-de-page {
+    background-color: p.$noir;
+    color: p.$blanc;
+    padding: 80px 40px;
+
+    &__haut {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 60px;
+        align-items: start;
+        margin-left: 15%; /* Marge extérieure qui va "écraser" la boite pour l'aligner avec le reste */
+        margin-right: 15%;
+
+        h2 { font-size: 2.5rem; 
+             font-weight: normal; 
+             margin-top: 0;
+            white-space: nowrap; }
+    }
+
+    &__formulaire {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        input, textarea {
+            width: 100%;
+            background-color: #151515; 
+            border: 1px solid #222222;
+            color: p.$blanc;
+            padding: 15px;
+            font-family: inherit; /* Inherit = reprend la police Inter du site (force l'input) */
+            font-size: 0.8rem;
+            
+            /* Cible la couleur du texte indicatif dans les champs de texte */
+            &::placeholder { color: #555555; }
+        }
+
+        textarea {
+            resize: none; /* Empêche l'utilisateur d'agrandir la zone de texte à la souris */
+            min-height: 100px;
+        }
+
+        button {
+            background-color: p.$blanc;
+            color: p.$noir;
+            border: none;
+            font-family: inherit;
+            padding: 12px 40px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer; /* Change la souris en petite main cliquable */
+            align-self: flex-center; 
+            transition: opacity 0.3s;
+            
+            &:hover { opacity: 0.8; }
+        }
+    }
+
+    &__milieu {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        border-top: 1px solid #222222;
+        padding-top: 60px;
+        margin-bottom: 60px;
+        margin-left: 15%;
+        margin-right: 15%;
+        align-items: start; /* Aligne les 3 blocs (<ul>, <ul>, et le bloc adresse) par le haut */
+
+        /* display: none cache complètement le logo sur ordinateur */
+        .pied-de-page__logo { display: none; }
+
+        ul {
+            list-style: none; padding: 0; margin: 0;
+            li {
+                margin-bottom: 15px;
+                font-size: 0.8rem;
+                a { color: p.$blanc; text-decoration: none; }
+            }
+        }
+
+        .liens-gauche { text-align: left; }
+        .liens-droite { text-align: center; } /* Centre les réseaux au milieu de sa colonne grid */
+
+        .adresse-colonne {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            font-size: 0.8rem;
+            text-align: right;
+            align-items: flex-end; /* Pousse tout le texte contre le mur de droite */
+        }
+    }
+
+    &__bas {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 0.7rem;
+        color: p.$gris-texte;
+        border-top: 1px solid #222222;
+        padding-top: 30px;
+        margin-left: 15%;
+        margin-right: 15%;
+
+        .tablette-seul { display: none; }
+        .adresse-ligne { display: none; } 
+        .separateur { margin: 0 15px; color: #333333; }
+    }
+}
+
+/* ==========================================================
+   7. RESPONSIVE - TABLETTE (Max 1024px)
+   ========================================================== */
+/* Tout ce qui est dans ce bloc ne s'active que si l'écran est inférieur à 1024px */
+@media screen and (max-width: 1024px) {
+    
+    .en-tete {
+        padding: 0 40px;
+        justify-content: flex-start; /* Réaligne le logo à gauche */
+        gap: 80px; /* Espace fixe de 80px entre le logo et le menu */
+        
+        &::after { display: none; }
+        &__navigation ul {
+            flex:none; /* Le menu arrête de s'étirer (annule le flex: 1) */
+            justify-content: flex-start;
+            gap: 20px;
+            a { font-size: 0.65rem; }
+        }
+        &__logo {
+            flex: none; 
+        }
+    }
+
+    .banniere {
+        min-height: auto; /* Laisse le contenu décider de la hauteur au lieu de forcer 100vh */
+
+        &__gauche {
+            padding: 80px 40px; 
+            h1 { font-size: 3.5rem; margin-bottom: 30px; }
+        }
+
+        &__droite {
+            min-height: 400px; 
+            padding: 40px; 
+        }
+    }
+
+    .mission {
+        grid-template-columns: 60px 1fr 180px; /* Réduit la taille des colonnes latérales sur tablette */
+        
+        &__texte {
+            padding: 40px;
+            p { font-size: 1.1rem; }
+        }
+        
+        &__statistiques .boite-stat {
+            padding: 20px;
+            .stat-nombre { font-size: 2.5rem; }
+        }
+    }
+
+    .ecosysteme {
+        padding: 40px;
+        
+        &__grille {
+            grid-template-columns: repeat(2, 1fr); /* Passe de 3 cartes à 2 cartes par ligne */
+        }
+    }
+    
+    .carte--grande {
+        grid-column: span 1; /* Force les grandes cartes à prendre 1 seule colonne sur tablette */
+    }
+
+    .actualites {
+        grid-template-columns: 60px 1fr;
+        
+        &__contenu { padding: 40px; }
+        
+        &__grille {
+            grid-template-columns: 1fr 1fr; 
+            gap: 40px;
+        }
+    }
+
+    /* PIED DE PAGE TABLETTE */
+    .pied-de-page {
+        padding: 60px 40px;
+
+        &__haut {
+            grid-template-columns: 1fr; /* Passe le titre et le formulaire l'un sous l'autre */
+            text-align: center; 
+            gap: 30px;
+            margin-left: 0; /* annule la grosse marge qu'on avait mise pour le bureau */
+            margin-right: 0;
+            
+            h2 { 
+                font-size: 2.2rem; 
+                white-space: normal; /* autorise le titre à revenir à la ligne si besoin */
+            }
+
+            .pied-de-page__formulaire {
+                width: 100%;
+                max-width: 700px; /* limite la largeur pour pas que ça soit immense sur iPad */
+                margin: 0 auto; /* auto à gauche et droite = centrage parfait */
+                
+                button {
+                    align-self: center; 
+                    width: 100%;
+                    max-width: 250px; 
+                }
+            }
+        }
+
+        &__milieu {
+            display: flex; /* remplace le grid par flexbox pour gérer l'ordre plus facilement */
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            max-width: 700px; 
+
+            .pied-de-page__logo { 
+                display: block; /* réaffiche le logo caché sur bureau */
+                order: 1;
+                img { height: 80px; object-fit: contain; }
+            }
+            
+            .adresse-colonne { display: none; }
+
+            .liens-gauche { 
+                order: 2; 
+                text-align: left; 
+            }
+            
+            .liens-droite { 
+                order: 3; 
+                text-align: right; 
+            }
+        }
+
+        &__bas {
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            width: 100%;
+            border-top: none; 
+            gap: 15px; 
+            margin-left: 0;
+            margin-right: 0;
+            
+            .tablette-seul { 
+                display: inline-block; /* rend visible la barre séparatrice sur tablette */
+                color: #333333;
+            }
+            
+            .adresse-ligne { 
+                display: flex; /* affiche l'adresse en ligne (qui était cachée sur ordi) */
+                align-items: center; 
+                gap: 15px; 
+            }
+
+            .separateur { margin: 0; } 
+        }
+    }
+}
+
+/* ========================================================== 8. RESPONSIVE - MOBILE (Max 768px) ========================================================== */
+@media screen and (max-width: 768px) {
+    
+    .en-tete {
+        padding: 0 20px;
+        
+        &__navigation {
+            justify-content: flex-end; /* pousse le burger à droite */
+            
+            .liens-bureau {
+                display: none; /* cache le menu classique sur téléphone */
+            }
+        }
+        
+        .menu-burger {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 20px;
+            cursor: pointer;
+            z-index: 2000; /* priorité très haute pour toujours cliquer dessus */
+
+            span {
+                display: block;
+                height: 2px;
+                width: 100%;
+                background-color: p.$blanc;
+                transition: transform 0.3s ease, opacity 0.3s ease; 
+            }
+
+            /* .croix est ajoutée en javascript. Transform tourne les barres pour faire un X */
+            &.croix {
+                span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+                span:nth-child(2) { opacity: 0; } /* Cache la barre du milieu */
+                span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+            }
+        }
+
+        .menu-mobile-plein-ecran {
+            position: fixed; /* Reste par dessus tout l'écran */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh; /* 100% de la hauteur de la fenêtre (ViewHeight) */
+            background-color: p.$noir;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1500; 
+            
+            /* le menu est là, mais il est transparent (0) et caché (hidden) */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px); /* Légèrement remonté pour l'animation */
+            transition: all 0.4s ease-in-out;
+
+            .liens-mobile {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 40px; 
+                
+                a {
+                    color: p.$blanc;
+                    font-size: 2rem; 
+                    font-weight: bold;
+                    letter-spacing: 3px;
+                }
+            }
+
+            .menu-mobile-pied {
+                position: absolute;
+                bottom: 40px;
+                font-size: 0.7rem;
+                color: p.$gris-texte;
+                letter-spacing: 2px;
+            }
+
+            .menu-mobile-logo {
+                margin-bottom: 50px;
+            }
+
+            /* quand le JS ajoute .menu-ouvert, on rend le bloc visible et opaque */
+            &.menu-ouvert {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0); 
+            }
+        }
+
+        &::after { display: none; } 
+    }
+
+    .banniere {
+        grid-template-columns: 1fr; /* passe de 2 colonnes à 1 seule colonne (téléphone) */
+        min-height: auto; 
+
+        &__gauche {
+            padding: 40px 20px;
+            h1 { font-size: 3rem; margin-bottom: 20px; }
+        }
+
+        &__droite {
+            height: 400px; 
+        }
+    }
+
+    .mission {
+        grid-template-columns: 1fr 120px; /* seulement 2 colonnes sur mobile */
+        
+        &__barre-laterale {
+            display: none; /* disparition du texte vertical MISSION */
+        }
+
+        &__texte {
+            padding: 40px 20px;
+            p { font-size: 1rem; line-height: 1.6; }
+        }
+
+        &__statistiques {
+            border-left: 1px solid p.$gris-moyen;
+            
+            .boite-stat {
+                padding: 20px 10px;
+                .stat-nombre { font-size: 2rem; }
+            }
+        }
+    }
+
+    .ecosysteme {
+        padding: 40px 20px;
+
+        &__grille {
+            grid-template-columns: 1fr; /* 1 seule carte par ligne sur mobile */
+        }
+    }
+
+    .actualites {
+        grid-template-columns: 1fr;
+        
+        &__barre-laterale {
+            display: none; 
+        }
+
+        &__contenu {
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column; /* transforme la grid en colonne pour forcer un ordre (order) */
+        }
+
+        &__grille {
+            display: contents; /* annule la grille visuellement, très pratique pour utiliser Flexbox order après */
+        }
+
+        .programme {
+            order: 1;
+            border-left: 1px solid p.$gris-moyen; 
+            padding-left: 20px; 
+            margin-bottom: 50px;
+
+            .evenement {
+                margin-bottom: 25px;
+                padding-bottom: 25px;
+                
+                &__info {
+                    align-items: flex-start; 
+                }
+
+                &:last-child {
+                    margin-bottom: 0;
+                    padding-bottom: 0;
+                    border-bottom: none; 
+                }
+            }
+
+            .evenement:first-child .evenement__etiquette {
+                background-color: p.$noir;
+                color: p.$blanc;
+                display: inline-block;
+            }
+            .evenement:last-child .evenement__etiquette {
+                background-color: p.$gris-clair;
+                border-color: p.$gris-clair;
+                display: inline-block;
+            }
+        }
+
+        &__titre {
+            order: 2; /* met le titre "Dernières nouvelles" en 2ème position sur mobile */
+            margin-bottom: 30px;
+        }
+        
+
+        .articles {
+            order: 3;
+        }
+
+        .article-principal {
+            padding: 40px 20px; 
+            
+            h3 { 
+                font-size: 1.8rem; 
+                overflow-wrap: break-word; /* autorise la coupure du mot en cas d'urgence */
+            }
+        }
+
+        .article-secondaire {
+            flex-direction: column; /* L'image passe au-dessus du texte de l'article */
+            img { width: 100%; height: auto; min-height: 150px; background-color: p.$gris-clair; object-fit: cover; }
+        }
+    }
+
+    /* PIED DE PAGE MOBILE */
+    .pied-de-page {
+        padding: 40px 20px;
+
+        &__haut {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: 30px;
+            margin-bottom: 40px;
+
+            h2 { font-size: 1.8rem; }
+
+            .pied-de-page__formulaire button {
+                align-self: center; 
+                width: 100%; 
+                max-width: 200px;
+            }
+        }
+
+        &__milieu {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr; 
+            align-items: center;
+            gap: 10px;
+            padding-top: 40px;
+            margin-bottom: 15px;
+
+            .pied-de-page__logo img { height: 70px; }
+            ul li { font-size: 0.7rem; white-space: nowrap; }
+            .liens-droite { text-align: right; }
+        }
+
+        &__bas {
+            flex-direction: column;
+            gap: 25px;
+
+            .tablette-seul { display: none; }
+            
+            .adresse-ligne {
+                order: 1; /* Inverse l'ordre (adresse au-dessus des copyrights sur tel) */
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap; /* Autorise l'adresse à passer à la ligne si besoin */
+                justify-content: center;
+                gap: 10px;
+                font-size: 0.6rem;
+                text-align: center;
+            }
+
+            .copyright {
+                order: 2;
+                width: 100%;
+                text-align: center;
+                border-top: 1px solid #222222;
+                padding-top: 25px;
+                font-size: 0.6rem;
+            }
+        }
+    }
+}
